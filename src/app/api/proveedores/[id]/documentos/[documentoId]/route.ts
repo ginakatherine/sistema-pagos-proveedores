@@ -4,12 +4,12 @@ import { Proveedor } from '../../../../../../models/Proveedor';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string; documentoId: string } }
+  { params }: { params: Promise<{ id: string; documentoId: string }> }
 ) {
   try {
     await conectarDB();
 
-    const { id: proveedorId, documentoId } = params;
+    const { id: proveedorId, documentoId } = await params;
 
     const proveedor = await Proveedor.findById(proveedorId);
     if (!proveedor) {
