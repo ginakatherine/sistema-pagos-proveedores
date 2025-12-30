@@ -20,10 +20,10 @@
     "jspdf": "^3.0.3",
     "lucide-react": "^0.539.0",
     "mongoose": "^8.18.0",
-    "next": "15.4.6",
+    "next": "^16.1.1",
     "node-fetch": "^3.3.2",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
     "react-hook-form": "^7.62.0",
     "react-hot-toast": "^2.5.2",
     "yup": "^1.7.0"
