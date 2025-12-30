@@ -2,25 +2,72 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #000000;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+  
+  :root {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #ffffff;
+    --foreground: #000000;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Roboto', Arial, Helvetica, sans-serif;
+}
+
+/*  texto negro en todos los elementos con clases de texto gris */
+.text-gray-600,
+.text-gray-700,
+.text-gray-800,
+.text-gray-900,
+.text-slate-600,
+.text-slate-700,
+.text-slate-800,
+.text-green-600,
+.text-green-700,
+.text-green-800,
+.text-blue-600,
+.text-blue-700,
+.text-blue-800,
+.text-yellow-600,
+.text-yellow-700,
+.text-yellow-800,
+.text-red-600,
+.text-red-700,
+.text-red-800,
+.text-purple-600,
+.text-purple-700,
+.text-purple-800 {
+  color: #000000 !important;
+}
+
+/* Mantener los colores del sidebar intactos */
+aside .text-indigo-200,
+aside .text-indigo-100,
+aside .text-white {
+  color: inherit !important;
+}
+
+/* Mantener el color verde en los iconos de "Ver detalles" */
+button[title="Ver detalles"] svg {
+  color: #059669 !important;
+}
+
+/* Tipografía consistente */
+* {
+  font-family: 'Roboto', Arial, Helvetica, sans-serif;
 }

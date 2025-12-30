@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistema de Pagos a Proveedores
 
-## Getting Started
+Sistema web para gestión y control de pagos a proveedores desarrollado para Inmoconstrucciones Cia. Ltda.
 
-First, run the development server:
+## Características
 
+- Gestión de usuarios con control de acceso por roles
+- Administración de proveedores y empleados
+- Creación y seguimiento de solicitudes de pago
+- Gestión de nómina con cálculos automáticos
+- Registro de auditoría
+- Calendario de pagos
+- Dashboard con métricas
+
+## Tecnologías
+
+- Next.js 14 + TypeScript
+- MongoDB + Mongoose
+- Tailwind CSS
+- JWT para autenticación
+- Cloudinary para almacenamiento de archivos
+
+## Instalación
+
+### Requisitos
+- Node.js 18+
+- MongoDB
+- Cuenta de Cloudinary
+
+### Configuración
+
+1. Clonar repositorio
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <url>
+cd sistema-pagos-proveedores
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Instalar dependencias
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Configurar variables de entorno (.env.local)
+```env
+MONGODB_URI=tu_uri_mongodb
+JWT_SECRET=tu_clave_secreta
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=tu_cloud_name
+CLOUDINARY_API_KEY=tu_api_key
+CLOUDINARY_API_SECRET=tu_api_secret
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Iniciar en desarrollo
+```bash
+npm run dev
+```
 
-## Learn More
+Acceder en: http://localhost:3000
 
-To learn more about Next.js, take a look at the following resources:
+## Roles de Usuario
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Administrador (Rol 0)**: Acceso completo al sistema, gestión de usuarios y configuración
+- **Usuario (Rol 1)**: Gestión de proveedores y solicitudes de pago
+- **Supervisor (Rol 2)**: Revisión y aprobación de solicitudes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts Disponibles
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev        # Desarrollo
+npm run build      # Compilar para producción
+npm start          # Ejecutar en producción
+npm run lint       # Verificar código
+```
