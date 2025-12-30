@@ -10,10 +10,10 @@ interface PersonalizacionInterfazProps {
 
 export default function PersonalizacionInterfaz({ configuracion }: PersonalizacionInterfazProps) {
   const [personalizacion, setPersonalizacion] = useState({
-    logoUrl: configuracion?.logoUrl || '',
-    colorPrimario: configuracion?.colorPrimario || '#4F46E5',
-    pieReportes: configuracion?.pieReportes || 'Generado por Sistema de Pagos a Proveedores',
-    mostrarLogo: configuracion?.mostrarLogo || true
+    logoUrl: (configuracion?.logoUrl as string) || '',
+    colorPrimario: (configuracion?.colorPrimario as string) || '#4F46E5',
+    pieReportes: (configuracion?.pieReportes as string) || 'Generado por Sistema de Pagos a Proveedores',
+    mostrarLogo: (configuracion?.mostrarLogo as boolean) ?? true
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

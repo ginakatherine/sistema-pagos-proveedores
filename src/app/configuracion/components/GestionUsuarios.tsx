@@ -11,12 +11,12 @@ interface GestionUsuariosProps {
 export default function GestionUsuarios({ configuracion }: GestionUsuariosProps) {
   const router = useRouter();
   const [politicas, setPoliticas] = useState({
-    longitudMinima: configuracion?.longitudMinima || 8,
-    requiereCaracteresEspeciales: configuracion?.requiereCaracteresEspeciales || true,
-    expiracionDias: configuracion?.expiracionDias || 90,
-    dobleFactorObligatorio: configuracion?.dobleFactorObligatorio || false,
-    tiempoSesion: configuracion?.tiempoSesion || 480,
-    intentosLoginMax: configuracion?.intentosLoginMax || 3
+    longitudMinima: (configuracion?.longitudMinima as number) || 8,
+    requiereCaracteresEspeciales: (configuracion?.requiereCaracteresEspeciales as boolean) ?? true,
+    expiracionDias: (configuracion?.expiracionDias as number) || 90,
+    dobleFactorObligatorio: (configuracion?.dobleFactorObligatorio as boolean) ?? false,
+    tiempoSesion: (configuracion?.tiempoSesion as number) || 480,
+    intentosLoginMax: (configuracion?.intentosLoginMax as number) || 3
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

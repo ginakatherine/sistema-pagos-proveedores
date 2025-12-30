@@ -32,7 +32,17 @@ export async function GET(
       TipoDocumento.COMPROBANTE_BANCARIO
     ];
 
-    const documentosAprobados = documentos.filter((doc) => 
+    interface DocumentoType {
+      tipo: TipoDocumento;
+      estado: string;
+      nombreArchivo: string;
+      fechaSubida: Date;
+      subidoPor?: { nombre?: string };
+      requerido?: boolean;
+      observaciones?: string;
+    }
+
+    const documentosAprobados = documentos.filter((doc: DocumentoType) => 
       documentosRequeridos.includes(doc.tipo) && doc.estado === 'aprobado'
     );
 
@@ -125,7 +135,7 @@ export async function GET(
                 </tr>
             </thead>
             <tbody>
-                ${documentos.map((doc) => `
+                ${documentos.map((doc: DocumentoType) => `
                     <tr>
                         <td>
                             ${getTipoLabel(doc.tipo)}
@@ -157,7 +167,7 @@ export async function GET(
             </thead>
             <tbody>
                 ${documentosRequeridos.map(tipoRequerido => {
-                    const docEncontrado = documentos.find((doc) => doc.tipo === tipoRequerido);
+                    const docEncontrado = documentos.find((doc: DocumentoType) => doc.tipo === tipoRequerido);
                     return `
                         <tr>
                             <td>${getTipoLabel(tipoRequerido)}</td>

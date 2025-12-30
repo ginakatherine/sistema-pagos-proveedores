@@ -11,15 +11,25 @@ import TablaNominas from '../components/TablaNominas';
 import ModalDetallesNomina from '../components/ModalDetallesNomina';
 import { tienePermiso } from '../../../utils/permisos';
 
+interface NominaType {
+  _id: string;
+  empleado: {_id: string; nombres: string; apellidos: string; cedula: string; cargo: string; departamento: string};
+  periodo: {mes: number; anio: number};
+  sueldoBase: number;
+  calculos: {totalIngresos: number; totalDescuentos: number; sueldoNeto: number};
+  createdAt: string;
+  [key: string]: unknown;
+}
+
 export default function HistorialNominaPage() {
   const { user } = useAuth();
   const router = useRouter();
   const { isVisible, message, showToast, hideToast } = useToast();
   
-  const [nominas, setNominas] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
+  const [nominas, setNominas] = useState<NominaType[]>([]);
+  const [empleados, setEmpleados] = useState<{_id: string; nombres: string; apellidos: string}[]>([]);
   const [loading, setLoading] = useState(true);
-  const [nominaSeleccionada, setNominaSeleccionada] = useState(null);
+  const [nominaSeleccionada, setNominaSeleccionada] = useState<NominaType | null>(null);
   const [filtros, setFiltros] = useState({
     anio: new Date().getFullYear().toString(),
     mes: '', empleadoId: ''
@@ -68,7 +78,7 @@ export default function HistorialNominaPage() {
     }
   };
 
-  const handleVerDetalles = (nomina: Nomina) => {
+  const handleVerDetalles = (nomina: NominaType) => {
     setNominaSeleccionada(nomina);
   };
 
@@ -215,15 +225,15 @@ export default function HistorialNominaPage() {
 
         {/* Tabla de nóminas */}
         <TablaNominas
-          nominas={nominas}
+          nominas={nominas as never[]}
           loading={loading}
-          onVerDetalles={handleVerDetalles}
+          onVerDetalles={handleVerDetalles as never}
         />
 
         {/* Modal de detalles */}
         {nominaSeleccionada && (
           <ModalDetallesNomina
-            nomina={nominaSeleccionada}
+            nomina={nominaSeleccionada as never}
             onClose={() => setNominaSeleccionada(null)}
           />
         )}

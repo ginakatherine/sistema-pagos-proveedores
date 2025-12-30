@@ -11,7 +11,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [stats, setStats] = useState({
     pendientes: 0, aprobadas: 0, rechazadas: 0, pagadas: 0,
-    montoMes: 0, montoAnio: 0, tendencia: [] as { mes: string; monto: number }[]
+    montoMes: 0, montoAnio: 0, tendencia: [] as { mes: string; monto: number; solicitudes: number; fecha: string }[]
   });
   const [loading, setLoading] = useState(true);
 

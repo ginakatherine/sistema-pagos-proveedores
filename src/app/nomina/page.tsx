@@ -1,4 +1,5 @@
 // HU-012, HU-013: Gestión integral de nómina y consulta de historial
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { useAuth } from '../../contexts/AuthContext';
@@ -15,10 +16,10 @@ import { tienePermiso } from '../../utils/permisos';
 export default function NominaPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
-  const [nominas, setNominas] = useState([]);
+  const [nominas, setNominas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [nominaSeleccionada, setNominaSeleccionada] = useState(null);
+  const [nominaSeleccionada, setNominaSeleccionada] = useState<any>(null);
   const { isVisible, message, showToast, hideToast } = useToast();
 
   const cargarNominas = async () => {
@@ -42,7 +43,7 @@ export default function NominaPage() {
     }
   };
 
-  const handleVerDetalles = (nomina: Nomina) => {
+  const handleVerDetalles = (nomina: any) => {
     setNominaSeleccionada(nomina);
   };
 

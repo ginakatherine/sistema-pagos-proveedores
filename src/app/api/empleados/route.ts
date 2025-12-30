@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     // Notificación
     const { crearNotificacion } = await import('../../../utils/notificaciones');
     await crearNotificacion({
-      usuario: user._id,
+      usuario: user._id?.toString() || '',
       tipo: 'sistema',
       titulo: 'Empleado registrado',
       mensaje: `Empleado ${nombres} ${apellidos} registrado`,

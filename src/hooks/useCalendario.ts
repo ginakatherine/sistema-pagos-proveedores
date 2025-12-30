@@ -31,7 +31,7 @@ export const useCalendario = () => {
       const data = await response.json();
       if (data.success) {
         const eventosFormateados = data.data.map((sol: SolicitudPago) => {
-          const colores = {
+          const colores: Record<string, string> = {
             pendiente: '#FCD34D',
             aprobado: '#34D399',
             rechazado: '#F87171',

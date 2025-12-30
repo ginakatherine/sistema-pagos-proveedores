@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useCallback } from 'react';
 
 interface Nomina {
@@ -29,7 +30,7 @@ interface Filtros {
 
 export const useNominaHistorial = (showToast: (message: string) => void) => {
   const [nominas, setNominas] = useState<Nomina[]>([]);
-  const [empleados, setEmpleados] = useState<Empleado[]>([]);
+  const [empleados, setEmpleados] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const cargarEmpleados = useCallback(async () => {
@@ -40,7 +41,7 @@ export const useNominaHistorial = (showToast: (message: string) => void) => {
       });
       const data = await response.json();
       if (data.success) {
-        setEmpleados(data.data.map((emp: Empleado) => ({
+        setEmpleados(data.data.map((emp: any) => ({
           _id: emp._id,
           nombres: emp.nombres || emp.nombre?.split(' ')[0] || '',
           apellidos: emp.apellidos || emp.nombre?.split(' ').slice(1).join(' ') || '',

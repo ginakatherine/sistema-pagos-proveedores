@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       .limit(30);
 
     const noLeidas = await Notificacion.countDocuments({
-      usuario: user._id,
+      usuario: user._id?.toString() || '',
       leida: false
     });
 

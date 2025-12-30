@@ -9,14 +9,14 @@ interface GestionNotificacionesProps {
 
 export default function GestionNotificaciones({ configuracion }: GestionNotificacionesProps) {
   const [notificaciones, setNotificaciones] = useState({
-    emailActivo: configuracion?.emailActivo || true,
-    smsActivo: configuracion?.smsActivo || false,
-    pushActivo: configuracion?.pushActivo || true,
-    alertaVencimiento: configuracion?.alertaVencimiento || true,
-    alertaNuevasSolicitudes: configuracion?.alertaNuevasSolicitudes || true,
-    alertaAprobaciones: configuracion?.alertaAprobaciones || true,
-    alertaErrores: configuracion?.alertaErrores || true,
-    emailAdmin: configuracion?.emailAdmin || 'admin@inmoconstrucciones.com'
+    emailActivo: (configuracion?.emailActivo as boolean) ?? true,
+    smsActivo: (configuracion?.smsActivo as boolean) ?? false,
+    pushActivo: (configuracion?.pushActivo as boolean) ?? true,
+    alertaVencimiento: (configuracion?.alertaVencimiento as boolean) ?? true,
+    alertaNuevasSolicitudes: (configuracion?.alertaNuevasSolicitudes as boolean) ?? true,
+    alertaAprobaciones: (configuracion?.alertaAprobaciones as boolean) ?? true,
+    alertaErrores: (configuracion?.alertaErrores as boolean) ?? true,
+    emailAdmin: (configuracion?.emailAdmin as string) || 'admin@inmoconstrucciones.com'
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

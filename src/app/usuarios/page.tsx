@@ -1,4 +1,5 @@
 // HU-001, HU-002: Página principal de gestión de usuarios
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import { useState, useEffect, Suspense } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -107,7 +108,7 @@ function UsuariosContent() {
     };
   };
 
-  const handleSubmitUser = async (formData: User) => {
+  const handleSubmitUser = async (formData: any) => {
     try {
       const token = localStorage.getItem('token');
       const isEdit = !!editingUser;

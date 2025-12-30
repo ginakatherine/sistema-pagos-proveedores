@@ -256,7 +256,7 @@ export default function AuditoriaPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`text-sm font-medium ${obtenerColorAccion(log.accion)}`}>
+                        <span className="text-sm font-medium text-gray-900">
                           {formatearAccion(log.accion)}
                         </span>
                       </td>

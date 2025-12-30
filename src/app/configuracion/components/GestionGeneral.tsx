@@ -9,15 +9,15 @@ interface GestionGeneralProps {
 
 export default function GestionGeneral({ configuracion }: GestionGeneralProps) {
   const [datos, setDatos] = useState({
-    nombreEmpresa: configuracion?.nombreEmpresa || '',
-    ruc: configuracion?.ruc || '',
-    direccion: configuracion?.direccion || '',
-    telefono: configuracion?.telefono || '',
-    emailCorporativo: configuracion?.emailCorporativo || '',
-    nombreSistema: configuracion?.nombreSistema || 'Sistema de Pagos a Proveedores',
-    monedaPrincipal: configuracion?.monedaPrincipal || 'USD',
-    formatoFecha: configuracion?.formatoFecha || 'DD/MM/YYYY',
-    zonaHoraria: configuracion?.zonaHoraria || 'America/Guayaquil'
+    nombreEmpresa: (configuracion?.nombreEmpresa as string) || '',
+    ruc: (configuracion?.ruc as string) || '',
+    direccion: (configuracion?.direccion as string) || '',
+    telefono: (configuracion?.telefono as string) || '',
+    emailCorporativo: (configuracion?.emailCorporativo as string) || '',
+    nombreSistema: (configuracion?.nombreSistema as string) || 'Sistema de Pagos a Proveedores',
+    monedaPrincipal: (configuracion?.monedaPrincipal as string) || 'USD',
+    formatoFecha: (configuracion?.formatoFecha as string) || 'DD/MM/YYYY',
+    zonaHoraria: (configuracion?.zonaHoraria as string) || 'America/Guayaquil'
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

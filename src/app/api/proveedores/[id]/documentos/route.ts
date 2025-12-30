@@ -35,8 +35,13 @@ export async function GET(
       TipoDocumento.COMPROBANTE_BANCARIO
     ];
 
+    interface DocumentoType {
+      tipo: TipoDocumento;
+      estado: string;
+    }
+
     const documentos = proveedor.documentos || [];
-    const documentosAprobados = documentos.filter((doc) => 
+    const documentosAprobados = documentos.filter((doc: DocumentoType) => 
       documentosRequeridos.includes(doc.tipo) && doc.estado === 'aprobado'
     );
 

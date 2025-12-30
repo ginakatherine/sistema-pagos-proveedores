@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       contacto: contacto || contactoPrincipal?.nombre,
       activo: true,
       historialCambios: [{
-        usuario: user._id,
+        usuario: user._id?.toString() || '',
         cambios: 'Proveedor creado',
         fecha: new Date()
       }]
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     // Notificación
     const { crearNotificacion } = await import('../../../utils/notificaciones');
     await crearNotificacion({
-      usuario: user._id,
+      usuario: user._id?.toString() || '',
       tipo: 'sistema',
       titulo: 'Proveedor registrado',
       mensaje: `Proveedor ${nombre} registrado`,

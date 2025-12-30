@@ -79,7 +79,7 @@ export default function ConfiguracionPage() {
         </div>
 
         <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-8">
-          <SeccionActual configuracion={configuracion} />
+          <SeccionActual configuracion={(configuracion as unknown as Record<string, unknown>) || {}} />
         </div>
       </div>
     </DashboardLayout>

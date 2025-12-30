@@ -11,12 +11,12 @@ interface AuditoriaRegistroProps {
 export default function AuditoriaRegistro({ configuracion }: AuditoriaRegistroProps) {
   const router = useRouter();
   const [auditoria, setAuditoria] = useState({
-    nivelAuditoria: configuracion?.nivelAuditoria || 'completo',
-    retencionDias: configuracion?.retencionDias || 365,
-    registroAccesos: configuracion?.registroAccesos || true,
-    registroCambios: configuracion?.registroCambios || true,
-    registroAprobaciones: configuracion?.registroAprobaciones || true,
-    exportarCSV: configuracion?.exportarCSV || true
+    nivelAuditoria: (configuracion?.nivelAuditoria as string) || 'completo',
+    retencionDias: (configuracion?.retencionDias as number) || 365,
+    registroAccesos: (configuracion?.registroAccesos as boolean) ?? true,
+    registroCambios: (configuracion?.registroCambios as boolean) ?? true,
+    registroAprobaciones: (configuracion?.registroAprobaciones as boolean) ?? true,
+    exportarCSV: (configuracion?.exportarCSV as boolean) ?? true
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

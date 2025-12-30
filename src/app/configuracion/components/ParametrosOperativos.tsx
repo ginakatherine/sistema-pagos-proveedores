@@ -9,13 +9,13 @@ interface ParametrosOperativosProps {
 
 export default function ParametrosOperativos({ configuracion }: ParametrosOperativosProps) {
   const [parametros, setParametros] = useState({
-    limiteUsuario: configuracion?.limiteUsuario || 1000,
-    limiteSupervisor: configuracion?.limiteSupervisor || 10000,
-    limiteAdministrador: configuracion?.limiteAdministrador || 100000,
-    montoMinimoAnticipo: configuracion?.montoMinimoAnticipo || 100,
-    montoMaximoAnticipo: configuracion?.montoMaximoAnticipo || 50000,
-    porcentajeMaximoAnticipo: configuracion?.porcentajeMaximoAnticipo || 50,
-    estadosPersonalizados: configuracion?.estadosPersonalizados || ['Pendiente', 'Aprobado', 'Rechazado', 'Pagado']
+    limiteUsuario: (configuracion?.limiteUsuario as number) || 1000,
+    limiteSupervisor: (configuracion?.limiteSupervisor as number) || 10000,
+    limiteAdministrador: (configuracion?.limiteAdministrador as number) || 100000,
+    montoMinimoAnticipo: (configuracion?.montoMinimoAnticipo as number) || 100,
+    montoMaximoAnticipo: (configuracion?.montoMaximoAnticipo as number) || 50000,
+    porcentajeMaximoAnticipo: (configuracion?.porcentajeMaximoAnticipo as number) || 50,
+    estadosPersonalizados: (configuracion?.estadosPersonalizados as string[]) || ['Pendiente', 'Aprobado', 'Rechazado', 'Pagado']
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
