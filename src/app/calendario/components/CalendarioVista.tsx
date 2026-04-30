@@ -54,10 +54,12 @@ export default function CalendarioVista({
 
   const obtenerEventosDia = (dia: number) => {
     return eventos.filter(e => {
+      // Comparar en hora local para evitar desfase de zona horaria
       const fecha = new Date(e.fecha);
-      return fecha.getDate() === dia && 
-             fecha.getMonth() === mes - 1 && 
-             fecha.getFullYear() === anio;
+      const localDate = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+      return localDate.getUTCDate() === dia &&
+             localDate.getUTCMonth() === mes - 1 &&
+             localDate.getUTCFullYear() === anio;
     });
   };
 

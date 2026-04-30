@@ -24,17 +24,25 @@ export async function GET(request: NextRequest) {
 
     let fechaInicio, fechaFin;
     if (mes && anio) {
-      fechaInicio = new Date(parseInt(anio), parseInt(mes) - 1, 1);
-      fechaFin = new Date(parseInt(anio), parseInt(mes), 0);
+      fechaInicio = new Date(parseInt(anio), parseInt(mes) - 1, 1, 0, 0, 0, 0);
+      fechaFin = new Date(parseInt(anio), parseInt(mes), 0, 23, 59, 59, 999);
     } else {
       fechaInicio = new Date();
       fechaInicio.setDate(1);
-      fechaFin = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth() + 1, 0);
+      fechaInicio.setHours(0, 0, 0, 0);
+      fechaFin = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
-    const filtro: Record<string, unknown> = {
-      fechaSolicitud: { $gte: fechaInicio, $lte: fechaFin }
+    const rangoFecha = { $gte: fechaInicio, $lte: fechaFin };
+
+    const filtroBase: Record<string, unknown> = {
+      $or: [
+        { fechaSolicitud: rangoFecha },
+        { fechaVencimiento: rangoFecha }
+      ]
     };
+
+    const filtro: Record<string, unknown> = { ...filtroBase };
 
     // Si es Usuario normal (rol 1), solo ve sus propias solicitudes
     if (user.rol === 1) {

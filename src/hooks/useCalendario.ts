@@ -35,12 +35,18 @@ export const useCalendario = () => {
             pendiente: '#FCD34D',
             aprobado: '#34D399',
             rechazado: '#F87171',
-            pagado: '#60A5FA'
+            pagado: '#60A5FA',
+            revisado: '#34D399',
+            requiere_correccion: '#F87171'
           };
+          // Usar fechaVencimiento si existe (más relevante para el calendario de pagos)
+          const fechaEvento = sol.fechaVencimiento
+            ? new Date(sol.fechaVencimiento)
+            : new Date(sol.fechaSolicitud);
           return {
             id: sol._id!,
             solicitud: sol,
-            fecha: new Date(sol.fechaSolicitud),
+            fecha: fechaEvento,
             tipo: 'solicitud',
             color: colores[sol.estado] || '#9CA3AF'
           };
