@@ -25,9 +25,10 @@ export async function GET(request: NextRequest) {
 
     const filtro: Record<string, unknown> = { estado };
     if (fechaInicio || fechaFin) {
-      filtro.fechaSolicitud = {};
-      if (fechaInicio) filtro.fechaSolicitud.$gte = new Date(fechaInicio);
-      if (fechaFin) filtro.fechaSolicitud.$lte = new Date(fechaFin);
+      const rango: Record<string, Date> = {};
+      if (fechaInicio) rango.$gte = new Date(fechaInicio);
+      if (fechaFin) rango.$lte = new Date(fechaFin);
+      filtro.fechaSolicitud = rango;
     }
 
     const solicitudes = await SolicitudPago.find(filtro)
