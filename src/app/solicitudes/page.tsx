@@ -3,14 +3,14 @@
 
 import { useAuth } from '../../contexts/AuthContext';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useSolicitudes, useToast } from '../../hooks';
 import FormularioSolicitud from './components/FormularioSolicitud';
 import TablaSolicitudes from './components/TablaSolicitudes';
 import Toast from '../../components/ui/Toast';
 
-export default function SolicitudesPage() {
+function SolicitudesContent() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -262,5 +262,20 @@ export default function SolicitudesPage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function SolicitudesPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+          <p className="mt-4 text-gray-600">Cargando...</p>
+        </div>
+      </div>
+    }>
+      <SolicitudesContent />
+    </Suspense>
   );
 }
