@@ -11,7 +11,7 @@ interface ValidacionSolicitudProps {
 }
 
 export default function ValidacionSolicitud({ solicitud, onValidar, onCerrar }: ValidacionSolicitudProps) {
-  const [estado, setEstado] = useState<string>('aprobado');
+  const [estado, setEstado] = useState<string>('revisado');
   const [comentarios, setComentarios] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
@@ -83,8 +83,8 @@ export default function ValidacionSolicitud({ solicitud, onValidar, onCerrar }: 
               onChange={(e) => setEstado(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="aprobado">Revisado - Aprobado</option>
-              <option value="rechazado">Requiere corrección</option>
+              <option value="revisado">Revisado - Aprobado</option>
+              <option value="requiere_correccion">Requiere corrección</option>
             </select>
           </div>
 

@@ -64,8 +64,10 @@ export default function TablaSolicitudes({ solicitudes, loading, onEliminar }: T
       case 'pendiente':
         return 'bg-yellow-100 text-yellow-800';
       case 'aprobado':
+      case 'revisado':
         return 'bg-green-100 text-green-800';
       case 'rechazado':
+      case 'requiere_correccion':
         return 'bg-red-100 text-red-800';
       case 'pagado':
         return 'bg-blue-100 text-blue-800';
@@ -79,8 +81,10 @@ export default function TablaSolicitudes({ solicitudes, loading, onEliminar }: T
       case 'pendiente':
         return 'Pendiente';
       case 'aprobado':
+      case 'revisado':
         return 'Aprobada';
       case 'rechazado':
+      case 'requiere_correccion':
         return 'Rechazada';
       case 'pagado':
         return 'Pagada';

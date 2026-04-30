@@ -16,45 +16,114 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Obtener parámetro de rango (por defecto 'hoy')
+    const { searchParams } = new URL(request.url);
+    const rango = searchParams.get('rango') || 'hoy';
+
     const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const finHoy = new Date(hoy);
+    finHoy.setHours(23, 59, 59, 999);
+
+    const inicioSemana = new Date(hoy);
+    inicioSemana.setDate(hoy.getDate() - hoy.getDay());
+    
     const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
     const inicioAnio = new Date(hoy.getFullYear(), 0, 1);
     const hace7Dias = new Date(hoy.getTime() - 7 * 24 * 60 * 60 * 1000);
 
+    // Determinar fecha de inicio según el rango seleccionado
+    let fechaInicio: Date;
+    let fechaFin = new Date();
+    
+    switch (rango) {
+      case 'hoy':
+        fechaInicio = hoy;
+        fechaFin = finHoy;
+        break;
+      case 'semana':
+        fechaInicio = inicioSemana;
+        break;
+      case 'mes':
+        fechaInicio = inicioMes;
+        break;
+      case 'anio':
+        fechaInicio = inicioAnio;
+        break;
+      default:
+        fechaInicio = hoy;
+        fechaFin = finHoy;
+    }
+
     // Si es Usuario normal, solo ve sus datos
     const filtro = user.rol === 1 ? { solicitante: user._id } : {};
 
-    const [solicitudes, proveedores, tendencia] = await Promise.all([
+    // Obtener todas las solicitudes
+    const [todasSolicitudes, proveedores, tendencia, solicitudesMes, solicitudesAnio] = await Promise.all([
       SolicitudPago.find(filtro),
       Proveedor.countDocuments({ activo: true }),
       SolicitudPago.find({
         ...filtro,
-        fechaSolicitud: { $gte: hace7Dias }
-      }).sort({ fechaSolicitud: 1 })
+        $or: [
+          { fechaSolicitud: { $gte: hace7Dias } },
+          { createdAt: { $gte: hace7Dias } }
+        ]
+      }).sort({ fechaSolicitud: 1 }),
+      SolicitudPago.find({
+        ...filtro,
+        fechaSolicitud: { $gte: inicioMes }
+      }),
+      SolicitudPago.find({
+        ...filtro,
+        fechaSolicitud: { $gte: inicioAnio }
+      })
     ]);
 
-    const pendientes = solicitudes.filter(s => s.estado === 'pendiente').length;
-    const aprobadas = solicitudes.filter(s => s.estado === 'aprobado').length;
-    const rechazadas = solicitudes.filter(s => s.estado === 'rechazado').length;
-    const pagadas = solicitudes.filter(s => s.estado === 'pagado').length;
+    // Pendientes: TODAS sin importar la fecha (están esperando acción)
+    const pendientes = todasSolicitudes.filter(s => s.estado === 'pendiente').length;
+    
+    // Aprobadas/Rechazadas: filtrar por fecha de VALIDACIÓN en el rango
+    const aprobadas = todasSolicitudes.filter(s => {
+      if (s.estado !== 'aprobado' && s.estado !== 'revisado') return false;
+      const fechaValidacion = s.fechaAprobacion || s.updatedAt;
+      return fechaValidacion >= fechaInicio && fechaValidacion <= fechaFin;
+    }).length;
+    
+    const rechazadas = todasSolicitudes.filter(s => {
+      if (s.estado !== 'rechazado' && s.estado !== 'requiere_correccion') return false;
+      const fechaValidacion = s.fechaRechazo || s.updatedAt;
+      return fechaValidacion >= fechaInicio && fechaValidacion <= fechaFin;
+    }).length;
+    
+    const pagadas = todasSolicitudes.filter(s => {
+      if (s.estado !== 'pagado') return false;
+      const fechaPago = s.updatedAt;
+      return fechaPago >= fechaInicio && fechaPago <= fechaFin;
+    }).length;
 
-    const solicitudesMes = solicitudes.filter(s => 
-      new Date(s.fechaSolicitud) >= inicioMes
-    );
+    // Montos: usar fechaSolicitud para consistencia
+    const solicitudesRango = todasSolicitudes.filter(s => {
+      const fecha = new Date(s.fechaSolicitud);
+      return fecha >= fechaInicio && fecha <= fechaFin;
+    });
+    const montoRango = solicitudesRango.reduce((sum, s) => sum + s.monto, 0);
+
+    // Montos de mes y año para comparación
     const montoMes = solicitudesMes.reduce((sum, s) => sum + s.monto, 0);
-
-    const solicitudesAnio = solicitudes.filter(s => 
-      new Date(s.fechaSolicitud) >= inicioAnio
-    );
     const montoAnio = solicitudesAnio.reduce((sum, s) => sum + s.monto, 0);
 
     const tendenciaSemanal = [];
     for (let i = 6; i >= 0; i--) {
       const fecha = new Date(hoy.getTime() - i * 24 * 60 * 60 * 1000);
+      fecha.setHours(0, 0, 0, 0);
+      const fechaFin = new Date(fecha);
+      fechaFin.setHours(23, 59, 59, 999);
+      
       const dia = tendencia.filter(s => {
-        const fechaSol = new Date(s.fechaSolicitud);
-        return fechaSol.toDateString() === fecha.toDateString();
+        const fechaSol = new Date(s.fechaSolicitud || s.createdAt);
+        return fechaSol >= fecha && fechaSol <= fechaFin;
       });
+      
       tendenciaSemanal.push({
         fecha: fecha.toISOString().split('T')[0],
         solicitudes: dia.length,
@@ -69,10 +138,14 @@ export async function GET(request: NextRequest) {
         solicitudesAprobadas: aprobadas,
         solicitudesRechazadas: rechazadas,
         solicitudesPagadas: pagadas,
+        montoTotalRango: montoRango,
         montoTotalMes: montoMes,
         montoTotalAnio: montoAnio,
         proveedoresActivos: proveedores,
-        tendenciaSemanal
+        tendenciaSemanal,
+        rango,
+        fechaInicio: fechaInicio.toISOString(),
+        fechaFin: fechaFin.toISOString()
       }
     });
   } catch (error) {

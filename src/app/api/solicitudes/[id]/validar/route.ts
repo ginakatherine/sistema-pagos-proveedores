@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '../../../../../lib/dbConnect';
 import { SolicitudPago } from '../../../../../models';
 import { getUserFromRequest } from '../../../../../utils/auth';
-import { EstadoSolicitud, UserRole } from '../../../../../types';
+import { UserRole } from '../../../../../types';
 
 export async function PUT(
   request: NextRequest,
@@ -24,16 +24,17 @@ export async function PUT(
       return NextResponse.json({ error: 'Sin permisos. Solo Supervisores y Administradores' }, { status: 403 });
     }
 
-    const { estado, comentarios } = await request.json();
+    const body = await request.json();
+    const estado: string = typeof body?.estado === 'string' ? body.estado.trim() : '';
+    const comentarios: string = typeof body?.comentarios === 'string' ? body.comentarios.trim() : '';
 
     // Validar datos obligatorios
-    if (!estado || !comentarios?.trim()) {
+    if (!estado || !comentarios) {
       return NextResponse.json({ error: 'Estado y comentarios son obligatorios' }, { status: 400 });
     }
 
     // Cambiar estado: Pendiente -> Revisado/Requiere corrección
-    const estadosValidos = [EstadoSolicitud.REVISADO, EstadoSolicitud.REQUIERE_CORRECCION];
-    if (!estadosValidos.includes(estado)) {
+    if (estado !== 'revisado' && estado !== 'requiere_correccion') {
       return NextResponse.json({ error: 'Estado no válido' }, { status: 400 });
     }
 
@@ -46,9 +47,6 @@ export async function PUT(
     solicitud.estado = estado;
     solicitud.comentarios = comentarios;
     solicitud.revisor = usuario._id;
-    solicitud.fechaAprobacion = estado === 'aprobado' ? new Date() : undefined;
-    solicitud.fechaRechazo = estado === 'rechazado' ? new Date() : undefined;
-    solicitud.motivoRechazo = estado === 'rechazado' ? comentarios : undefined;
 
     await solicitud.save();
 
@@ -56,8 +54,8 @@ export async function PUT(
     const { crearNotificacion } = await import('../../../../../utils/notificaciones');
     await crearNotificacion({
       usuario: solicitud.solicitante._id.toString(),
-      tipo: estado === EstadoSolicitud.REVISADO ? 'aprobacion' : 'rechazo',
-      titulo: estado === EstadoSolicitud.REVISADO ? 'Solicitud revisada' : 'Requiere corrección',
+      tipo: estado === 'revisado' ? 'aprobacion' : 'rechazo',
+      titulo: estado === 'revisado' ? 'Solicitud revisada' : 'Requiere corrección',
       mensaje: `Solicitud ${solicitud.numeroSolicitud} ${estado.toLowerCase()}`,
       url: '/solicitudes'
     });
@@ -70,7 +68,7 @@ export async function PUT(
         estado: solicitud.estado,
         comentarios: solicitud.comentarios,
         revisor: usuario.nombre,
-        fechaValidacion: estado === 'aprobado' ? solicitud.fechaAprobacion : solicitud.fechaRechazo
+        fechaValidacion: new Date()
       }
     });
 

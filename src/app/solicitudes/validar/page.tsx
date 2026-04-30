@@ -8,7 +8,7 @@ import DashboardLayout from '../../../components/layout/DashboardLayout';
 import { useSolicitudes, useToast } from '../../../hooks';
 import ValidacionSolicitud from '../components/ValidacionSolicitud';
 import Toast from '../../../components/ui/Toast';
-import { SolicitudPago, EstadoSolicitud } from '../../../types';
+import { SolicitudPago } from '../../../types';
 
 export default function ValidarSolicitudesPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -123,16 +123,10 @@ export default function ValidarSolicitudesPage() {
 
   // Validar que solicitudes existe y es un array
   const solicitudesArray = Array.isArray(solicitudes) ? solicitudes : [];
-  const solicitudesPendientes = solicitudesArray.filter(s => s?.estado === EstadoSolicitud.PENDIENTE);
-  const solicitudesValidadas = solicitudesArray.filter(s => 
-    s?.estado === EstadoSolicitud.REVISADO || s?.estado === EstadoSolicitud.REQUIERE_CORRECCION
+  const solicitudesPendientes = solicitudesArray.filter(s => s?.estado === 'pendiente');
+  const solicitudesValidadas = solicitudesArray.filter(s =>
+    s?.estado === 'revisado' || s?.estado === 'requiere_correccion'
   );
-
-  // Debug temporal
-  console.log('Debug - Total solicitudes:', solicitudesArray.length);
-  console.log('Debug - Estados encontrados:', solicitudesArray.map(s => s?.estado));
-  console.log('Debug - EstadoSolicitud.PENDIENTE:', EstadoSolicitud.PENDIENTE);
-  console.log('Debug - Solicitudes pendientes:', solicitudesPendientes.length);
 
   return (
     <DashboardLayout>

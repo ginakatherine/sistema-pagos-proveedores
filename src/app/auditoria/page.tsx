@@ -115,7 +115,7 @@ export default function AuditoriaPage() {
           </div>
           {user && tienePermiso(user.rol, 'auditoria', 'ver') && (
             <button
-              onClick={handleExportar}
+              onClick={handleExportar} 
               disabled={exportando}
               className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-900 hover:from-indigo-800 hover:via-indigo-700 hover:to-indigo-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 shadow-lg transition-all duration-200"
             >

@@ -41,6 +41,91 @@ export default function ReportesPage() {
     setFechaFin(fin);
   };
 
+  const descargarPDFPorEstado = async (estado: string) => {
+    try {
+      const params = new URLSearchParams({ estado });
+      if (fechaInicio) params.append('fechaInicio', fechaInicio);
+      if (fechaFin) params.append('fechaFin', fechaFin);
+
+      const token = localStorage.getItem('token');
+      const response = await fetch(`/api/reportes/por-estado?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const { solicitudes } = await response.json();
+
+      const { default: jsPDF } = await import('jspdf');
+      const doc = new jsPDF();
+      let y = 20;
+
+      doc.setFontSize(16);
+      doc.setTextColor(67, 56, 202);
+      doc.text(`Reporte Detallado: ${estado.toUpperCase()}`, 105, y, { align: 'center' });
+      
+      y += 8;
+      doc.setFontSize(9);
+      doc.setTextColor(100, 100, 100);
+      doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, 105, y, { align: 'center' });
+      
+      y += 10;
+      doc.setFontSize(11);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`Total: ${solicitudes.length} solicitudes`, 20, y);
+      const montoTotal = solicitudes.reduce((sum: number, s: { monto: number }) => sum + s.monto, 0);
+      doc.text(`Monto Total: $${montoTotal.toLocaleString('es-MX', {minimumFractionDigits: 2})}`, 120, y);
+      
+      y += 10;
+      doc.setDrawColor(200, 200, 200);
+      doc.line(20, y, 190, y);
+      y += 8;
+
+      solicitudes.forEach((sol: { numeroSolicitud: string; proveedor?: { nombre?: string; rfc?: string }; monto: number; fechaSolicitud: string; descripcion?: string }, index: number) => {
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+
+        doc.setFontSize(10);
+        doc.setTextColor(67, 56, 202);
+        doc.text(`${index + 1}. ${sol.numeroSolicitud}`, 20, y);
+        
+        y += 6;
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Proveedor: ${sol.proveedor?.nombre || 'N/A'}`, 25, y);
+        
+        y += 5;
+        doc.text(`RFC: ${sol.proveedor?.rfc || 'N/A'}`, 25, y);
+        
+        y += 5;
+        doc.text(`Monto: $${sol.monto.toLocaleString('es-MX', {minimumFractionDigits: 2})}`, 25, y);
+        
+        y += 5;
+        doc.text(`Fecha: ${new Date(sol.fechaSolicitud).toLocaleDateString('es-MX')}`, 25, y);
+        
+        y += 5;
+        const desc = sol.descripcion || 'Sin descripción';
+        const maxWidth = 160;
+        const lines = doc.splitTextToSize(desc, maxWidth);
+        doc.text(`Descripción: ${lines[0]}`, 25, y);
+        if (lines.length > 1) {
+          y += 5;
+          doc.text(lines.slice(1), 25, y);
+          y += (lines.length - 2) * 5;
+        }
+        
+        y += 8;
+        doc.setDrawColor(220, 220, 220);
+        doc.line(25, y, 190, y);
+        y += 6;
+      });
+
+      doc.save(`reporte_${estado}_${Date.now()}.pdf`);
+      showToast(`PDF de ${estado} descargado con ${solicitudes.length} solicitudes`);
+    } catch {
+      showToast('Error al generar PDF');
+    }
+  };
+
   const exportarPDF = async () => {
     if (!estadisticas) return;
 
@@ -194,28 +279,44 @@ export default function ReportesPage() {
         {/* Gráfico de Estados */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {estadisticas && (
-            <GraficoEstados datos={estadisticas.solicitudesPorEstado} />
+            <GraficoEstados 
+              datos={estadisticas.solicitudesPorEstado} 
+              onDescargarPDF={descargarPDFPorEstado}
+            />
           )}
 
-          {/* Información del periodo */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          {/* Información del periodo mejorada */}
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-xl shadow-lg border border-indigo-100">
+            <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+              <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
               Información del Periodo
             </h3>
-            <dl className="space-y-3">
-              <div>
-                <dt className="text-sm font-medium text-gray-600">Fecha Inicio:</dt>
-                <dd className="text-base text-gray-900">
+            <div className="space-y-4">
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-indigo-100">
+                <dt className="text-sm font-semibold text-indigo-600 mb-1 flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  Fecha Inicio
+                </dt>
+                <dd className="text-lg font-bold text-gray-800 ml-6">
                   {estadisticas?.periodo.fechaInicio || 'Sin filtro'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-sm font-medium text-gray-600">Fecha Fin:</dt>
-                <dd className="text-base text-gray-900">
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-purple-100">
+                <dt className="text-sm font-semibold text-purple-600 mb-1 flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  Fecha Fin
+                </dt>
+                <dd className="text-lg font-bold text-gray-800 ml-6">
                   {estadisticas?.periodo.fechaFin || 'Sin filtro'}
                 </dd>
               </div>
-            </dl>
+            </div>
           </div>
         </div>
 

@@ -2,7 +2,7 @@
 'use client';
 
 import { useAuth } from '../../contexts/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useSolicitudes, useToast } from '../../hooks';
@@ -13,10 +13,34 @@ import Toast from '../../components/ui/Toast';
 export default function SolicitudesPage() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const fechaFiltro = searchParams.get('fecha');
+  const estadoFiltro = searchParams.get('estado');
   const { solicitudes, loading, error, fetchSolicitudes } = useSolicitudes();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [filtroEstado, setFiltroEstado] = useState<string>('');
+  const [filtroEstado, setFiltroEstado] = useState<string>(estadoFiltro || '');
+  const [filtroFecha, setFiltroFecha] = useState<string>(fechaFiltro || '');
   const { isVisible, message, showToast, hideToast } = useToast();
+
+  useEffect(() => {
+    if (fechaFiltro) {
+      setFiltroFecha(fechaFiltro);
+      // Crear fecha en UTC para evitar problemas de zona horaria
+      const [year, month, day] = fechaFiltro.split('-').map(Number);
+      const fecha = new Date(year, month - 1, day);
+      showToast(`Mostrando solicitudes del ${fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`);
+    }
+    if (estadoFiltro) {
+      setFiltroEstado(estadoFiltro);
+      const estados: { [key: string]: string } = {
+        'pendiente': 'pendientes',
+        'revisado': 'aprobadas',
+        'requiere_correccion': 'rechazadas'
+      };
+      showToast(`Mostrando solicitudes ${estados[estadoFiltro] || estadoFiltro}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fechaFiltro, estadoFiltro]);
 
   const handleEliminarSolicitud = (id: string) => {
     // Mostrar mensaje de éxito
@@ -53,9 +77,20 @@ export default function SolicitudesPage() {
     return null;
   }
 
-  const solicitudesFiltradas = filtroEstado 
-    ? solicitudes.filter(s => s.estado === filtroEstado)
-    : solicitudes;
+  // Filtrar por estado y por fecha
+  let solicitudesFiltradas = solicitudes;
+  
+  if (filtroEstado) {
+    solicitudesFiltradas = solicitudesFiltradas.filter(s => s.estado === filtroEstado);
+  }
+  
+  if (filtroFecha) {
+    solicitudesFiltradas = solicitudesFiltradas.filter(s => {
+      // Extraer solo la fecha (YYYY-MM-DD) sin hora para comparación exacta
+      const fechaSolicitud = new Date(s.fechaSolicitud).toISOString().split('T')[0];
+      return fechaSolicitud === filtroFecha;
+    });
+  }
 
   const estadisticas = {
     total: solicitudes.length,
@@ -126,6 +161,7 @@ export default function SolicitudesPage() {
         </div>
 
         {/* Filtros */}
+        {/* Filtros */}
         <div className="bg-white rounded-lg shadow p-4 mb-6">
           <div className="flex flex-wrap items-center gap-4">
             <div>
@@ -144,6 +180,52 @@ export default function SolicitudesPage() {
                 <option value="pagado">Pagadas</option>
               </select>
             </div>
+            
+            {filtroFecha && (
+              <div className="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-md px-3 py-2">
+                <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span className="text-sm text-indigo-700">
+                  Filtrando por: {new Date(filtroFecha).toLocaleDateString('es-ES')}
+                </span>
+                <button
+                  onClick={() => {
+                    setFiltroFecha('');
+                    router.push('/solicitudes');
+                  }}
+                  className="text-indigo-600 hover:text-indigo-800"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            )}
+            
+            {filtroEstado && estadoFiltro && (
+              <div className="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-md px-3 py-2">
+                <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                <span className="text-sm text-purple-700">
+                  Estado: {filtroEstado === 'pendiente' ? 'Pendientes' : filtroEstado === 'revisado' ? 'Aprobadas' : 'Rechazadas'}
+                </span>
+                <button
+                  onClick={() => {
+                    setFiltroEstado('');
+                    const params = new URLSearchParams(window.location.search);
+                    params.delete('estado');
+                    router.push(`/solicitudes?${params.toString()}`);
+                  }}
+                  className="text-purple-600 hover:text-purple-800"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
